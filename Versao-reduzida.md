@@ -33,3 +33,28 @@ FROM dpvd24.t02raw_mancha_inund;
 Em n_geoms diminuiu de 21814 para  21809.
 
 Seguir passos de instalação do README, começando por step01.
+
+... Dá pau com CNEFE precisa reduzir array ou fazer a função detectar se nao existe arquivo.
+Também dá diferença, antes era "28431 rows" agora são "28101 rows" na Mancha.
+
+```sql
+select pg_stat_file('/foo', true);
+DO $do$
+DECLARE
+ i text;
+ fname text;
+ ibge_files text DEFAULT '/tmp/IBGE/'; -- please CHANGE HERE to your path!!
+BEGIN
+   FOREACH i IN ARRAY '{11_RO,12_AC,13_AM,14_RR,15_PA,16_AP,17_TO,21_MA,22_PI,23_CE,24_RN,25_PB,26_PE,27_AL,28_SE,29_BA,31_MG,32_ES,33_RJ,35_SP,41_PR,42_SC,43_RS,50_MS,51_MT,52_GO,53_DF}'::text[] LOOP
+      -- raise notice ' Try %:', i;
+      fname := ibge_files|| i ||'.csv';
+      IF pg_stat_file(fname, true)::text > '' THEN
+        CALL dpvd24.ins_on_t01filt(fname);
+        COMMIT;
+      ELSE
+         raise notice ' File Not Found: %', fname;
+      END IF;
+   END LOOP;
+END
+$do$;
+```
