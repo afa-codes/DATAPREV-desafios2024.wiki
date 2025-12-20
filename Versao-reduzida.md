@@ -1,4 +1,6 @@
-== CNEFE reduzido ==
+Versão enxuta dos desafios, com dados reduzidos. Os dados principais virão de Roraima e Boa Vista, conforme escala. Os demais serão coadjuvantes conforme o tipo de teste, por exemplo a Mancha requer dados de RS e SC, e os testes de endereço no estado requerem vizinhanças de RR, ou sejam AM e PA.
+
+## CNEFE reduzido
 
 ```sh
 cd tmp; mkdir ibge; cd ibge
