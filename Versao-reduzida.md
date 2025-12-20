@@ -3,7 +3,7 @@ Versão enxuta dos desafios, com dados reduzidos. Os dados principais virão de 
 ## CNEFE reduzido
 
 ```sh
-cd tmp; mkdir IBGE; cd ibge
+cd tmp; mkdir IBGE; cd IBGE
 wget --verbose https://dl.digital-guard.org/daff5251f48d
 unzip daff5251f48d
 unzip 13_AM.*; unzip 14_RR.*; unzip 15_PA.*; unzip 42_SC.*; unzip 43_RS.*
