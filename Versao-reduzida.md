@@ -47,13 +47,15 @@ Por fim, a simplificação da Mancha consiste em eleger apenas polígonos e apen
 ```sql
 CREATE TABLE dpvd24.t05dump_mancha_inund_simples AS
   SELECT *
-  FROM dpvd24.t03dump_mancha_inund
-  WHERE round(st_area(geom,true)/1000^2)>=1 AND st_geometrytype(geom)='ST_Polygon'
-; -- 1439 rows.
+  FROM (
+    SELECT gid, i,  tipo_ada, ST_BuildArea(geom) as geom
+    FROM dpvd24.t03dump_mancha_inund
+  ) t WHERE st_area(geom,true)>=500^2 AND st_geometrytype(geom)='ST_Polygon'
+; -- 2528 rows.
 
 select count(*), round(sum(st_area(geom,true))/1000^2) km2 from dpvd24.t05dump_mancha_inund_simples where st_isSimple(geom);
 -- count | km2  
---  1439 | 7486
+--  2528 | 15544
 ```
 Vamos usar essa `dpvd24.t05dump_mancha_inund_simples` para tudo relativo à Mancha.
 
