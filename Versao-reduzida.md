@@ -69,8 +69,9 @@ shp2pgsql -I -s 4674 /tmp/SICAR/AREA_IMOVEL_1.shp dpvd24.t07raw_sicar | psql pos
 Só tem RS por hora. Falta trazer RR. Para simplificar geometria, ideal usar st_simplify_topo, e st_transform(albers)... Por hpra
 ```sql
 create table dpvd24.t08simp_sicar as
-  SELECT gid, cod_imovel, municipio, cod_estado, dat_atuali, ST_BuildArea(geom) as geom
+  SELECT gid, cod_imovel, municipio, cod_estado, dat_atuali,
+         ST_BuildArea(geom) as geom -- força ST_Polygon, estava em Multipopy
   FROM dpvd24.t07raw_sicar
-  WHERE st_isSimple(geom) and ST_NumGeometries(geom)=1
-; --  647415 rows
+  WHERE st_area(geom,true)>100 AND st_isSimple(geom) and ST_NumGeometries(geom)=1
+; -- 647275 de 647415 rows
 ```
