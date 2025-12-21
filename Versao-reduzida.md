@@ -3,7 +3,7 @@ Versão enxuta dos desafios, com dados reduzidos. Os dados principais virão de 
 ## CNEFE reduzido
 
 ```sh
-cd tmp; mkdir IBGE; cd IBGE
+mkdir /tmp/IBGE; cd /tmp/IBGE
 wget --verbose https://dl.digital-guard.org/daff5251f48d
 unzip daff5251f48d
 unzip 13_AM.*; unzip 14_RR.*; unzip 15_PA.*; unzip 42_SC.*; unzip 43_RS.*
@@ -59,3 +59,18 @@ Vamos usar essa `dpvd24.t05dump_mancha_inund_simples` para tudo relativo à Manc
 
 ## SICAR simplificado
 Pegar apenas RR, ou no maximo pegando também RS e SC. Se necessário restringir às geometrias bem comportadas.
+```sh
+mkdir /tmp/SICAR/; cd /tmp/SICAR/
+wget https://dl.digital-guard.org/ea1f5678e59f
+unzip ea1f5678e59f  # AREA_IMOVEL_1.*
+rm ea1f5678e59f
+shp2pgsql -I -s 4674 /tmp/SICAR/AREA_IMOVEL_1.shp dpvd24.t07raw_sicar | psql postgres://postgres@localhost/dbtest  -q
+```
+Só tem RS por hora. Falta trazer RR. Para simplificar geometria, ideal usar st_simplify_topo, e st_transform(albers)... Por hpra
+```sql
+create table dpvd24.t08simp_sicar as
+  SELECT gid, cod_imovel, municipio, cod_estado, dat_atuali, ST_BuildArea(geom) as geom
+  FROM dpvd24.t07raw_sicar
+  WHERE st_isSimple(geom) and ST_NumGeometries(geom)=1
+; --  647415 rows
+```
