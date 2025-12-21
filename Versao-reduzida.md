@@ -38,7 +38,6 @@ Seguir passos de instalação do README, começando por step01.
 Também dá diferença, antes era "28431 rows" agora são "28101 rows" na Mancha.
 
 ```sql
-select pg_stat_file('/foo', true);
 DO $do$
 DECLARE
  i text;
