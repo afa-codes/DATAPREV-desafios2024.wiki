@@ -110,6 +110,6 @@ INSERT INTO dpvd24.t09filt_ibge_cnefe2022_point_ghs
  FROM dpvd24.t01filt_ibge_cnefe2022_point
  GROUP BY 1
   -- ORDER BY 1
-;
+; -- 12335413 rows (12 milhões)
 -----------------
 ```
