@@ -77,3 +77,39 @@ create table dpvd24.t08simp_sicar as
   WHERE st_area(geom,true)>100 AND st_isSimple(geom) and ST_NumGeometries(geom)=1
 ; -- 647275 de 647415 rows
 ```
+
+## Outras alterações 
+... continuando ..  revisar 
+```sql
+-------------------------
+
+INSERT into spatial_ref_sys (srid, auth_name, auth_srid, proj4text, srtext) VALUES (
+ 10857, 'EPSG:10857', 10857, '+proj=aea +lat_0=-12 +lon_0=-54 +lat_1=-2 +lat_2=-22 +x_0=5000000 +y_0=10000000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs +type=crs', NULL
+ ) ON CONFLICT DO NOTHING;
+------
+DROP TABLE IF EXISTS dpvd24.t09filt_ibge_cnefe2022_point_ghs CASCADE
+;
+CREATE TABLE dpvd24.t09filt_ibge_cnefe2022_point_ghs (
+  gid_ghs9 text NOT NULL PRIMARY KEY,
+  n_enderecos smallint NOT NULL,
+  cod_unico_endereco_list bigint[] NOT NULL,
+  cod_municipio_list int[] NOT NULL
+) PARTITION BY RANGE (gid_ghs9)
+;
+CREATE TABLE dpvd24_partitions.t09_p0 PARTITION OF dpvd24.t09filt_ibge_cnefe2022_point_ghs
+  FOR VALUES FROM ('0')   TO ('6fzzzzzzzz');
+CREATE TABLE dpvd24_partitions.t09_p1 PARTITION OF dpvd24.t09filt_ibge_cnefe2022_point_ghs
+  FOR VALUES FROM ('6fzzzzzzzz')   TO ('zzzzzzzzzz');
+  -- ou de 0 a 6fzzzzzzz, 6fzzzzzzz ou 6g a 6wzzzzzzz, 6x a zzzzzzzzz
+
+INSERT INTO dpvd24.t09filt_ibge_cnefe2022_point_ghs
+ SELECT ST_GeoHash(geom,9) as gid_ghs9, count(*) n_enderecos, 
+       -- VIEW for Albers st_transform(ST_PointFromGeoHash(geom),10857)
+       array_agg(cod_unico_endereco) as cod_unico_endereco_list,
+       array_agg(cod_municipio) as cod_municipio_list 
+ FROM dpvd24.t01filt_ibge_cnefe2022_point
+ GROUP BY 1
+  -- ORDER BY 1
+;
+-----------------
+```
