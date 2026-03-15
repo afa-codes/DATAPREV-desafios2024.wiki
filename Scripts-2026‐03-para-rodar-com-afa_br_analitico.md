@@ -1,4 +1,11 @@
 A seguir passo a passo dos testes rodando com ***extension afa_br_analitico*  v1.0.0**.
+## Desafios a implementar
+Segundo [issue 3](https://github.com/osm-codes/DATAPREV-desafios2024/issues/3) esses são os desafios a implementar:
+
+
+* **DESAFIO 1** - Permitir interseção de pontos de endereços de uma base de dados de endereços e sua relação num polígono. Pode ser um **simplificação** do [desafio-1 do Readme](https://github.com/osm-codes/DATAPREV-desafios2024?tab=readme-ov-file#desafio-1---pontos-dentro-da-mancha).
+
+...
 
 ## Estado inicial 
 O ponto de partida é uma base vazia com a *extension afa_br_analitico* e os dados deste git (schema *dpvd24*). Para conferir usar os comandos `psql`  indicados:
