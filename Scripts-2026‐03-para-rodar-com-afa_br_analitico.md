@@ -65,6 +65,8 @@ FROM polygon_to_grid_redux(geom, 26)
  hbig_to_hex(gid) 
 hbig_to_32nvu(gid)
 ```
+Resultados:
+```
 SELECT COUNT(*) n FROM dpvd24.quadtree26_mancha; -- 948754
 \d dpvd24.t05dump_mancha_inund_simples
   Column  |   Type   | Collation | Nullable | Default 
