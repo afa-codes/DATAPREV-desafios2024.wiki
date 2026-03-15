@@ -68,20 +68,32 @@ SELECT COUNT(*) n FROM dpvd24.t09filt_ibge_cnefe2022_point_ghs; -- 12335413
 ## quadtree26_mancha
 Essa tabela foi criada para armazenar a Mancha de Inundação na forma de Quadtree de nível 26.
 ```sql
-CREATE TABLE dpvd24.quadtree26_mancha AS
-SELECT  id_mancha::int, gid::bigint, code, code32, geom 
-FROM polygon_to_grid_redux(geom, 26)
- hbig_to_hex(gid) 
-hbig_to_32nvu(gid)
+afa_br_analitico=# CREATE TABLE dpvd24.quadtree26_mancha AS
+SELECT
+    q.gid AS id_mancha,
+    g.gid AS gid,
+    hbig_to_hex(g.gid) AS code,
+    hbig_to_32nvu(g.gid) AS code32,
+    br_decode(g.gid) AS geom
+FROM dpvd24.t05dump_mancha_inund_simples q
+CROSS JOIN LATERAL polygon_to_grid_redux(ST_Transform(q.geom, 10857), 26) AS g(gid);
+SELECT 195960
 ```
 Resultados:
 ```
-SELECT COUNT(*) n FROM dpvd24.quadtree26_mancha; -- 948754
-\d dpvd24.t05dump_mancha_inund_simples
-  Column  |   Type   | Collation | Nullable | Default 
-----------+----------+-----------+----------+---------
- gid      | integer  |           |          | 
- i        | bigint   |           |          | 
- tipo_ada | text     |           |          | 
- geom     | geometry |           |          | 
+afa_br_analitico=# SELECT COUNT(*) n FROM dpvd24.quadtree26_mancha;
+   n
+--------
+ 195960
+(1 row)
+
+afa_br_analitico=# \d dpvd24.quadtree26_mancha;
+           Table "dpvd24.quadtree26_mancha"
+  Column   |   Type   | Collation | Nullable | Default
+-----------+----------+-----------+----------+---------
+ id_mancha | integer  |           |          |
+ gid       | bigint   |           |          |
+ code      | text     |           |          |
+ code32    | text     |           |          |
+ geom      | geometry |           |          |
 ```
