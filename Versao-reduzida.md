@@ -106,7 +106,8 @@ INSERT INTO dpvd24.t09filt_ibge_cnefe2022_point_ghs
  SELECT ST_GeoHash(geom,9) as gid_ghs9, count(*) n_enderecos, 
        -- VIEW for Albers st_transform(ST_PointFromGeoHash(geom),10857)
        array_agg(cod_unico_endereco) as cod_unico_endereco_list,
-       array_agg(cod_municipio) as cod_municipio_list 
+       -- array_agg(cod_municipio) as cod_municipio_list 
+       array_agg(DISTINCT cod_municipio) as cod_municipio_list 
  FROM dpvd24.t01filt_ibge_cnefe2022_point
  GROUP BY 1
   -- ORDER BY 1
