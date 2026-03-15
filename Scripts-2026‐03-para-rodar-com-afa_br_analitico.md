@@ -5,6 +5,8 @@ Segundo [issue 3](https://github.com/osm-codes/DATAPREV-desafios2024/issues/3) e
 
 * **DESAFIO 1** - Permitir interseção de pontos de endereços de uma base de dados de endereços e sua relação num polígono. Pode ser um **simplificação** do [desafio-1 do Readme](https://github.com/osm-codes/DATAPREV-desafios2024?tab=readme-ov-file#desafio-1---pontos-dentro-da-mancha).
 
+* **DESAFIO 2** - Permitir associar pontos aos respectivos municípios, conhecendo apenas as suas geometrias (within). Pode ser um **simplificação** do [desafio-1 do Readme](https://github.com/osm-codes/DATAPREV-desafios2024?tab=readme-ov-file#desafio-4---determina%C3%A7%C3%A3o-do-munic%C3%ADpio-do-ponto). 
+
 ...
 
 ## Estado inicial 
