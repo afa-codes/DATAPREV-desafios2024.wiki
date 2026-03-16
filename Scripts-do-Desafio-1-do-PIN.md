@@ -60,18 +60,20 @@ CREATE UNIQUE INDEX ptgrid_cnefe2022_idx1 ON dpvd24.ptgrid_cnefe2022 (gid);
 O polígono transformado em grade não pode ter duplicação nem sobreposição de identificadores de célula, ideal seria até usar a união ou união por quadrantes. Também interessante que seja otimizado: no caso de dois polígonos vizinhos poderem aglutinar suas células, haverá um pequeno ganho de compressão.
 
 ```sql
-DROP TABLE dpvd24.quadtree26_mancha;
+DROP TABLE dpvd24.quadtree26_mancha
+;
 CREATE TABLE dpvd24.quadtree26_mancha AS
  SELECT gid, hbig_to_max(gid) AS gidmax,
         hbig_to_hex(gid) AS code,
-        hbig_to_32nvu(gid) AS code32,
+        -- hbig_to_32nvu(gid) AS code32,
+        hbig_to_32cep(gid) AS code32, -- Novo CEP
         br_decode(gid) AS geom
  FROM (
    SELECT unnest( redux_hbig(array_agg(DISTINCT g.gid ORDER BY g.gid)) ) AS gid
    FROM dpvd24.t05dump_mancha_inund_simples q
    CROSS JOIN LATERAL polygon_to_grid_redux(ST_Transform(q.geom, 10857), 26) AS g(gid)
  ) tt
-; --  185199 rows
+; --  185199 rows; ~33 segundos
 
 CREATE UNIQUE INDEX quadtree26_mancha_idx1 ON dpvd24.quadtree26_mancha (gid);
 CREATE INDEX quadtree26_mancha_idx2 ON dpvd24.quadtree26_mancha (gidmax);
@@ -87,7 +89,8 @@ Interseção dos pontos *p* de endereços do CNEFE com o polígono da Mancha *m*
 ```sql
 CREATE TABLE dpvd24.desafio1_ponto_na_mancha AS
  SELECT p.gid, 
-        hbig_to_hex(p.gid) AS code, hbig_to_32nvu(p.gid) AS code32,
+        hbig_to_hex(p.gid) AS code,  -- código científico
+        hbig_to_32cep(p.gid) AS code32, -- Novo CEP
         br_decode(p.gid) AS geom
  FROM dpvd24.ptgrid_cnefe2022 p
  INNER JOIN dpvd24.quadtree26_mancha m
@@ -95,4 +98,3 @@ CREATE TABLE dpvd24.desafio1_ponto_na_mancha AS
 ; -- 358077 rows; Time: 6215,471 ms (00:06)
  -- gravando apenas gid teríamos Time: 947,335 ms
 ```
-Atenção, hbig_to_32nvu não é o CEP, é?  Pois agora temos cep de 9 dígitos para 1m, mas a conversão deu NULL.
