@@ -4,7 +4,7 @@
 
 Pode ser um simplificação do [desafio-1 do Readme](https://github.com/osm-codes/DATAPREV-desafios2024?tab=readme-ov-file#desafio-1---pontos-dentro-da-mancha). Portanto eliminaremos alguns inconvenientes dos dados brutos.
 
-## Preparo
+## Preparo vetorial
 A tabela `dpvd24.t09filt_ibge_cnefe2022_point_ghs` original estava com inconsistências de fronteira, 
 ```SQL
 CREATE FUNCTION array_distinct (
@@ -34,6 +34,8 @@ ALTER TABLE dpvd24.t09filt_ibge_cnefe2022_point_ghs DROP column cod_municipio_li
 ```
 Com este UPDATE podemos incluir de volta as geometrias de ponto, e garantindo projeção compatível com o resto nas comparações vetoriais:
 ```sql
+ALTER TABLE dpvd24.t09filt_ibge_cnefe2022_point_ghs add column geom geometry;
+
 UPDATE dpvd24.t09filt_ibge_cnefe2022_point_ghs set geom = ST_Transform(
     ST_SetSRID(ST_PointFromGeoHash(gid_ghs9), 4326),
     10857
@@ -42,3 +44,6 @@ CREATE INDEX idx_t09filt_cnefe2022_gist
 ON dpvd24.t09filt_ibge_cnefe2022_point_ghs
 USING GIST (geom);
 ```
+
+## Preparo grade
+...
