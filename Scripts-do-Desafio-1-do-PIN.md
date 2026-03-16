@@ -95,3 +95,4 @@ CREATE TABLE dpvd24.desafio1_ponto_na_mancha AS
 ; -- 358077 rows; Time: 6215,471 ms (00:06)
  -- gravando apenas gid teríamos Time: 947,335 ms
 ```
+Atenção, hbig_to_32nvu não é o CEP, é?  Pois agora temos cep de 9 dígitos para 1m, mas a conversão deu NULL.
