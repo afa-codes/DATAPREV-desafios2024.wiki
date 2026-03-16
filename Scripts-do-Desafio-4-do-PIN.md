@@ -19,8 +19,9 @@ CREATE TABLE dpvd24.desafio4_lote_no_lote AS
  INNER JOIN dpvd24.sicar_grid26 m
  ON p.cod_imovel<m.cod_imovel AND p.gid=m.gid
 ; -- 20789 rows in 0.5 seconds
---------------------------------
-
-CREATE VIEW dpvd24.vw1_desafio4_lote_no_lote AS
-  ...
 ```
+Com os lotes SICAR modelados pelas células da grade nível 26 a impressão que temos é que os resultados fazem sentido, mas poderiam ser um pouco melhores:
+<img width="620" src="https://github.com/user-attachments/assets/6a95566c-aa33-46a2-ac71-d9e07195d5b1" />
+
+para modelar as áreas de interseção e os lotes menores, seria necessário uma resolução maior.
+
