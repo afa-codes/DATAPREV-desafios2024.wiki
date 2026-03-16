@@ -21,5 +21,38 @@ CREATE INDEX sicar_grid26_idx2 ON dpvd24.sicar_grid26 (gidmax);
 ```
 
 ## Desafio
+Interseção dos pontos p de endereços do CNEFE com o polígono da Mancha m. Nesta consulta o resultado são os endereços sob a Mancha.
+```sql
+CREATE TABLE dpvd24.desafio3_lote_na_mancha AS
+ SELECT p.cod_imovel, p.gid, 
+        hbig_to_hex(p.gid) AS code,  -- código científico
+        hbig_to_32cep(p.gid) AS code32, -- Novo CEP
+        br_decode(p.gid) AS geom
+ FROM dpvd24.sicar_grid26 p
+ INNER JOIN dpvd24.quadtree26_mancha m
+ ON p.gid BETWEEN m.gid AND m.gidmax -- correto p.gid>=m.gid AND p.gid<=m.gidmax
+; -- 54799 rows in 1 second
 
-...
+CREATE or replace FUNCTION ROUND(float,int) RETURNS NUMERIC AS $wrap$
+   SELECT ROUND($1::numeric,$2)
+$wrap$ language SQL IMMUTABLE;
+COMMENT ON FUNCTION ROUND(float,int)
+  IS 'Cast for ROUND(float,x). Useful for SUM, AVG, etc. See also https://stackoverflow.com/a/20934099/287948.'
+;
+
+CREATE VIEW dpvd24.vw1sumario_desafio3_lote_na_mancha AS
+  SELECT cod_imovel, round(area_m2) area_m2, n_celulas, round(area_intersec) area_intersec,
+         round(100*area_intersec/area_m2,1) as perc_intersec
+  FROM (
+   SELECT s.cod_imovel,
+          COUNT(*) n_celulas,
+          SUM(br_hbig_to_area(d.gid)) as area_intersec
+   FROM dpvd24.desafio3_lote_na_mancha d
+   INNER JOIN dpvd24.t08simp_sicar s
+   ON s.cod_imovel=d.cod_imovel
+   GROUP BY 1,2 -- ORDER BY 1
+  ) tt
+;
+```
+
+st_area(geom,true) as area_m2 from  dpvd24.t08simp_sicar
