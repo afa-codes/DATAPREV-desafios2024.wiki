@@ -1,4 +1,8 @@
-"Desafio 1" conforme [Scripts 2026‐03 para rodar com afa_br_analitico](https://github.com/osm-codes/DATAPREV-desafios2024/wiki/Scripts-2026%E2%80%9003-para-rodar-com-afa_br_analitico). 
+"**Desafio 1**" conforme [Scripts 2026‐03 para rodar com afa_br_analitico](https://github.com/osm-codes/DATAPREV-desafios2024/wiki/Scripts-2026%E2%80%9003-para-rodar-com-afa_br_analitico). 
+
+> Permitir interseção de pontos de endereços de uma base de dados de endereços e sua relação num polígono. 
+
+Pode ser um simplificação do [desafio-1 do Readme](https://github.com/osm-codes/DATAPREV-desafios2024?tab=readme-ov-file#desafio-1---pontos-dentro-da-mancha). Portanto eliminaremos alguns inconvenientes dos dados brutos.
 
 ## Preparo
 A tabela `dpvd24.t09filt_ibge_cnefe2022_point_ghs` original estava com inconsistências de fronteira, 
