@@ -8,7 +8,16 @@ Pode ser um simplificação do [desafio-2 do Readme](https://github.com/osm-code
 As  tabelas da Mancha (preparo do [desafio 1](https://github.com/osm-codes/DATAPREV-desafios2024/wiki/Scripts-do-Desafio-1-do-PIN)) e do SICAR (`dpvd24.t08simp_sicar`) já se encontram preparadas.
 
 ## Preparo grade
-A tabela `dpvd24.sicar_grid26` já se encontra preparada, e podemos conferir com essa consulta qual nível foi utilizado e se os modelos poligonais foram ou não comprimidos por quadtree:
+
+A tabela `dpvd24.sicar_grid26` já se encontra preparada, mas para garantir que esteja "bem comportada" precisamos eliminar eventuais dados expurios, com duplicidade ou inconsistência:
+```sql
+DELETE FROM dpvd24.sicar_grid26
+WHERE cod_imovel IN (
+   SELECT cod_imovel FROM dpvd24.sicar_grid26
+   GROUP BY 1 HAVING count(distinct gid)!=count(*)
+); -- 34 rows. Por ex. "RS-4322004-FF33BAD58C244DB9B20EE3E006787A4A"
+```
+Em seguida podemos conferir com essa consulta qual nível foi utilizado e se os modelos poligonais foram ou não comprimidos por quadtree:
 ```sql
 select MIN(hbig_level(gid)), MAX(hbig_level(gid)) FROM dpvd24.sicar_grid26;  -- 26 | 26
 select MIN(hbig_level(gid)), MAX(hbig_level(gid)) FROM dpvd24.quadtree26_mancha; -- 15 |  26
