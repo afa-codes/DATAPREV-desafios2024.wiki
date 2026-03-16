@@ -86,6 +86,10 @@ Nas ilustrações abaixo o aspecto geral da Quadtree da Mancha, e ela sobreposta
 <img width="620" src="https://github.com/user-attachments/assets/8b0083d5-321d-4ef2-a44a-01219cc9b91a" />
 <img width="620" src="https://github.com/user-attachments/assets/c4fe3784-b691-450d-b8fe-67242d536392" />
 
+O limite de resolução é dado por `SELECT MIN(br_cell_side(hbig_level(gid))) resolucao_m FROM dpvd24.quadtree26_mancha`, que é 128 metros, associado ao nível máximo L26 adotado na rasterização do polígono da Mancha. A relação desse limite com as feituras de quadra e detalhes da mancha foram ilustrados abaixo.
+
+<img width="620" src="https://github.com/user-attachments/assets/4e95110a-959c-4c62-98bd-df64b1676948" />
+
 ## Desafio
 Interseção dos pontos *p* de endereços do CNEFE com o polígono da Mancha *m*. Nesta consulta o resultado são os endereços sob a Mancha.
 
