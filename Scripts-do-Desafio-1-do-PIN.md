@@ -46,6 +46,17 @@ USING GIST (geom);
 ```
 
 ## Preparo grade
+Preparo dos pontos de endereço:
+```sql
+CREATE TABLE dpvd24.ptgrid_cnefe2022 AS
+  SELECT * FROM (
+    SELECT br_encode(geom,40) as gid, gid_ghs9 
+    FROM dpvd24.t09filt_ibge_cnefe2022_point_ghs
+  ) t ORDER BY gid
+; -- 12335184 rows
+CREATE UNIQUE INDEX ptgrid_cnefe2022_idx1 ON dpvd24.ptgrid_cnefe2022 (gid);
+```
+
 O polígono transformado em grade não pode ter duplicação nem sobreposição de identificadores de célula, ideal seria até usar a união ou união por quadrantes. Também interessante que seja otimizado: no caso de dois polígonos vizinhos poderem aglutinar suas células, haverá um pequeno ganho de compressão.
 
 ```sql
@@ -69,3 +80,15 @@ Nas ilustrações abaixo o aspecto geral da Quadtree da Mancha, e ela sobreposta
 
 <img width="620" src="https://github.com/user-attachments/assets/8b0083d5-321d-4ef2-a44a-01219cc9b91a" />
 <img width="620" src="https://github.com/user-attachments/assets/c4fe3784-b691-450d-b8fe-67242d536392" />
+
+## Desafio
+Interseção dos pontos *p* de endereços do CNEFE com o polígono da Mancha *m*. Nesta consulta o resultado são os endereços sob a Mancha.
+
+```sql
+CREATE TABLE dpvd24.desafio1_ponto_na_mancha AS
+ SELECT p.gid 
+ FROM dpvd24.ptgrid_cnefe2022 p
+ INNER JOIN dpvd24.quadtree26_mancha m
+ ON p.gid BETWEEN m.gid AND m.gidmax
+; -- 358077 rows
+```
