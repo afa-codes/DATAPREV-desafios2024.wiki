@@ -92,7 +92,7 @@ O limite de resolução é dado por `SELECT MIN(br_cell_side(hbig_level(gid))) r
 
 Em vermelho os trechos de Mancha que ficaram descobertos da Quadtree, evidenciando que alguns endereços podem não ser contemplados. 
 
-O teste com mais resoluções permitiria verificar a convergência. Importante lembrar que a convergência da cobertura com o polígono vetorial não é a meta: a análise de convergência aliada à estimativa de erro no polígono é que determina qual o erro do resultado final, ou seja, como o erro do polígono se propagou para a contagem de pontos de interseção.
+O teste com mais resoluções permitiria verificar a convergência. Importante lembrar que a convergência da cobertura quadtree com o polígono vetorial não é a meta: a análise de convergência aliada à estimativa de erro no polígono é que determina qual o erro do resultado final, ou seja, como o erro do polígono se propagou para a contagem de pontos de interseção.
  
 ## Desafio
 Interseção dos pontos *p* de endereços do CNEFE com o polígono da Mancha *m*. Nesta consulta o resultado são os endereços sob a Mancha.
