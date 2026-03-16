@@ -15,7 +15,7 @@ DELETE FROM dpvd24.sicar_grid26
 WHERE cod_imovel IN (
    SELECT cod_imovel FROM dpvd24.sicar_grid26
    GROUP BY 1 HAVING count(distinct gid)!=count(*)
-); -- 34 rows. Por ex. "RS-4322004-FF33BAD58C244DB9B20EE3E006787A4A"
+); -- 34 rows. Por ex. "RS-4322004-FF33BAD58C244DB9B20EE3E006787A4A" que é multipoligono
 ```
 Em seguida podemos conferir com essa consulta qual nível foi utilizado e se os modelos poligonais foram ou não comprimidos por quadtree:
 ```sql
