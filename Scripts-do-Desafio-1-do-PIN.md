@@ -46,4 +46,16 @@ USING GIST (geom);
 ```
 
 ## Preparo grade
-...
+```sql
+CREATE TABLE dpvd24.quadtree26_mancha AS
+ SELECT
+    q.gid AS id_mancha,
+    g.gid AS gid,
+    hbig_to_hex(g.gid) AS code,
+    hbig_to_32nvu(g.gid) AS code32
+ FROM dpvd24.t05dump_mancha_inund_simples q
+ CROSS JOIN LATERAL polygon_to_grid_redux(ST_Transform(q.geom, 10857), 26) AS g(gid);
+--  195960 rows
+CREATE VIEW dpvd24.vw1_quadtree26_mancha AS  -- Apenas para visualizar no QGIS 
+    SELECT *, br_decode(g.gid) AS geom FROM dpvd24.quadtree26_mancha;
+```
