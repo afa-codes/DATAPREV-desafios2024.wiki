@@ -90,6 +90,8 @@ O limite de resolução é dado por `SELECT MIN(br_cell_side(hbig_level(gid))) r
 
 <img width="620" src="https://github.com/user-attachments/assets/4e95110a-959c-4c62-98bd-df64b1676948" />
 
+Em vermelho os trechos de Mancha que ficaram descobertos da Quadtree, evidenciando que alguns endereços podem não ser contemplados.
+
 ## Desafio
 Interseção dos pontos *p* de endereços do CNEFE com o polígono da Mancha *m*. Nesta consulta o resultado são os endereços sob a Mancha.
 
