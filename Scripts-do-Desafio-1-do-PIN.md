@@ -86,9 +86,12 @@ Interseção dos pontos *p* de endereços do CNEFE com o polígono da Mancha *m*
 
 ```sql
 CREATE TABLE dpvd24.desafio1_ponto_na_mancha AS
- SELECT p.gid 
+ SELECT p.gid, 
+        hbig_to_hex(p.gid) AS code, hbig_to_32nvu(p.gid) AS code32,
+        br_decode(p.gid) AS geom
  FROM dpvd24.ptgrid_cnefe2022 p
  INNER JOIN dpvd24.quadtree26_mancha m
  ON p.gid BETWEEN m.gid AND m.gidmax
-; -- 358077 rows Time: 947,335 ms
+; -- 358077 rows; Time: 6215,471 ms (00:06)
+ -- gravando apenas gid teríamos Time: 947,335 ms
 ```
