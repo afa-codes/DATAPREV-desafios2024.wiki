@@ -46,10 +46,12 @@ USING GIST (geom);
 ```
 
 ## Preparo grade
+O polígono transformado em grade não pode ter duplicação nem sobreposição de identificadores de célula, ideal seria até usar a união ou união por quadrantes. Também interessante que seja otimizado: no caso de dois polígonos vizinhos poderem aglutinar suas células, haverá um pequeno ganho de compressão.
+
 ```sql
 DROP TABLE dpvd24.quadtree26_mancha;
 CREATE TABLE dpvd24.quadtree26_mancha AS
- SELECT *, hbig_to_max(gid) AS gidmax,
+ SELECT gid, hbig_to_max(gid) AS gidmax,
         hbig_to_hex(gid) AS code,
         hbig_to_32nvu(gid) AS code32,
         br_decode(gid) AS geom
@@ -63,3 +65,5 @@ CREATE TABLE dpvd24.quadtree26_mancha AS
 CREATE UNIQUE INDEX quadtree26_mancha_idx1 ON dpvd24.quadtree26_mancha (gid);
 -- CREATE INDEX quadtree26_mancha_idx2 ON dpvd24.quadtree26_mancha (gidmax);
 ```
+<img width="640" src="https://github.com/user-attachments/assets/e8a05838-ebf5-4658-8223-04d472542cd5" />
+<img width="640" src="https://github.com/user-attachments/assets/c0e84384-e06b-4af9-b99f-a0df0871c0a6" />
