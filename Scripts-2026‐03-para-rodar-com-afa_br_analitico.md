@@ -10,6 +10,10 @@ Segundo [issue 3](https://github.com/osm-codes/DATAPREV-desafios2024/issues/3) e
 
 * **DESAFIO 2** - Permitir associar pontos aos respectivos municípios, conhecendo apenas as suas geometrias (within). Pode ser um **simplificação** do [desafio-4 do Readme](https://github.com/osm-codes/DATAPREV-desafios2024?tab=readme-ov-file#desafio-4---determina%C3%A7%C3%A3o-do-munic%C3%ADpio-do-ponto). 
 
+* **DESAFIO 3** - Permitir a interseção entre polígonos (ex: quais lotes de uma base de dados de lotes, estão contidos num polígono).(afa_br_analitico)
+Verificar lotes Sicar dentro completamente da mancha
+
+* **DESAFIO 4** - Permitir identificação de lotes com 40% ou mais de sua área sobreposta a outro lote (overlaps).(afa_br_analitico) - Sugestão do Claiton: > se 40% ou mais da area do hBigs (funcao hbig_to_area) do lote estão entre os hBig do poligono
 ...
 
 ## Estado inicial 
