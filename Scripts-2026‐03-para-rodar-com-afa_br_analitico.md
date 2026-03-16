@@ -96,4 +96,8 @@ afa_br_analitico=# \d dpvd24.quadtree26_mancha;
  code      | text     |           |          |
  code32    | text     |           |          |
  geom      | geometry |           |          |
+
+
+ALTER TABLE dpvd24.quadtree26_mancha ADD column gidmax bigint;
+UPDATE dpvd24.quadtree26_mancha set gidmax = hbig_to_max(gid);
 ```
