@@ -7,6 +7,23 @@ Pode ser um simplificação do [desafio-1 do Readme](https://github.com/osm-code
 ## Preparo
 A tabela `dpvd24.t09filt_ibge_cnefe2022_point_ghs` original estava com inconsistências de fronteira, 
 ```SQL
+CREATE FUNCTION array_distinct (
+  ANYARRAY,
+  p_no_null boolean DEFAULT true
+) RETURNS ANYARRAY AS $f$
+  SELECT CASE WHEN array_length(x,1) IS NULL THEN NULL ELSE x END
+  FROM (
+    SELECT ARRAY(
+        SELECT DISTINCT x
+        FROM unnest($1) t(x)
+        WHERE CASE
+          WHEN p_no_null  THEN  x IS NOT NULL
+          ELSE  true
+          END
+    )
+ ) t(x)
+$f$ language SQL strict IMMUTABLE;
+
 DELETE FROM dpvd24.t09filt_ibge_cnefe2022_point_ghs 
 WHERE cardinality( array_distinct(cod_municipio_list) )>1;
 -- DELETE 229 rows
