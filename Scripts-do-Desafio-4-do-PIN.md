@@ -9,3 +9,18 @@ Usaremos os lotes SICAR já preparados para o Desafio 3.
 
 ## Desafio
 ...
+```sql
+CREATE TABLE dpvd24.desafio4_lote_no_lote AS
+ SELECT p.gid, p.cod_imovel AS cod_imovel1, m.cod_imovel AS cod_imovel2,
+        hbig_to_hex(p.gid) AS code,  -- código científico
+        hbig_to_32cep(p.gid) AS code32, -- Novo CEP
+        br_decode(p.gid) AS geom
+ FROM dpvd24.sicar_grid26 p
+ INNER JOIN dpvd24.sicar_grid26 m
+ ON p.cod_imovel<m.cod_imovel AND p.gid=m.gid
+; -- 20789 rows in 0.5 seconds
+--------------------------------
+
+CREATE VIEW dpvd24.vw1_desafio4_lote_no_lote AS
+  ...
+```
