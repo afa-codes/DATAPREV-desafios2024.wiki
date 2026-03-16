@@ -1,4 +1,7 @@
 A seguir passo a passo dos testes rodando com ***extension afa_br_analitico*  v1.0.0**.
+
+PS: um dos ambientes de reprodução é a pk21, onde podemos usar `psql -U postgres -p 5440 -h localhost -d afa_br_analitico`.
+
 ## Desafios a implementar
 Segundo [issue 3](https://github.com/osm-codes/DATAPREV-desafios2024/issues/3) esses são os desafios a implementar:
 
