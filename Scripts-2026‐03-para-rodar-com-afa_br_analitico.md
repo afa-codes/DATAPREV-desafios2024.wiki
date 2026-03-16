@@ -127,7 +127,7 @@ WHERE q.isolabel_ext = 'BR-RS-Agudo';
 
 ```
 
-Deu certo, vou tentar transformar todos os municípios do RS agora com:
+## quadtree26 municípios do RS
 ```sql
 CREATE TABLE dpvd24.rs_quadtree26 AS
 SELECT 
@@ -140,4 +140,30 @@ SELECT
 FROM raw.jurisdiction_geom q
 CROSS JOIN LATERAL polygon_to_grid_redux(ST_Transform(q.geom, 10857), 26) AS g(gid)
 WHERE q.isolabel_ext like 'BR-RS-%';
+```
+
+## grid de polígonos sicar dentro de uma célula level 8 da grade científica
+```sql
+CREATE TABLE dpvd24.sicar_grid26 AS
+WITH celula_alvo AS (
+    -- Transformamos APENAS a célula alvo para 4674 para cruzar com os dados do SICAR
+    SELECT ST_Transform(geom, 4674) AS geom_4674
+    FROM prod.br_scientific
+    WHERE gid = 729847022424686612
+)
+SELECT
+    q.cod_imovel,
+    g.gid AS gid,
+    hbig_to_hex(g.gid) AS code,
+    hbig_to_32nvu(g.gid) AS code32,
+    hbig_to_max(g.gid) AS gidmax,
+    br_decode(g.gid) AS geom
+FROM (
+    -- Agora o cruzamento funciona, pois ambos estão em 4674
+    SELECT s.cod_imovel, s.geom
+    FROM dpvd24.t08simp_sicar s
+    JOIN celula_alvo c ON ST_Intersects(s.geom, c.geom_4674)
+) q
+-- Na hora de gerar o grid, transformamos o imóvel de volta para 10857 conforme a função exige
+CROSS JOIN LATERAL polygon_to_grid(ST_Transform(q.geom, 10857), 26) AS g(gid);
 ```
