@@ -74,7 +74,7 @@ CREATE TABLE dpvd24.quadtree26_mancha AS
 ; --  185199 rows
 
 CREATE UNIQUE INDEX quadtree26_mancha_idx1 ON dpvd24.quadtree26_mancha (gid);
--- CREATE INDEX quadtree26_mancha_idx2 ON dpvd24.quadtree26_mancha (gidmax);
+CREATE INDEX quadtree26_mancha_idx2 ON dpvd24.quadtree26_mancha (gidmax);
 ```
 Nas ilustrações abaixo o aspecto geral da Quadtree da Mancha, e ela sobreposta ao vetor original, destacando as falhas por limite de resolução.
 
@@ -90,5 +90,5 @@ CREATE TABLE dpvd24.desafio1_ponto_na_mancha AS
  FROM dpvd24.ptgrid_cnefe2022 p
  INNER JOIN dpvd24.quadtree26_mancha m
  ON p.gid BETWEEN m.gid AND m.gidmax
-; -- 358077 rows
+; -- 358077 rows Time: 947,335 ms
 ```
