@@ -101,3 +101,36 @@ afa_br_analitico=# \d dpvd24.quadtree26_mancha;
 ALTER TABLE dpvd24.quadtree26_mancha ADD column gidmax bigint;
 UPDATE dpvd24.quadtree26_mancha set gidmax = hbig_to_max(gid);
 ```
+
+
+Fiz isso para transformar um município do Rio Grande do Sul:
+
+```sql
+CREATE TABLE dpvd24.agudo_quadtree26 AS
+SELECT 
+    q.isolabel_ext,
+    g.gid AS gid,
+    hbig_to_hex(g.gid) AS code,
+    hbig_to_32nvu(g.gid) AS code32,
+    hbig_to_max(g.gid) AS gidmax,
+    br_decode(g.gid) AS geom
+FROM raw.jurisdiction_geom q
+CROSS JOIN LATERAL polygon_to_grid_redux(ST_Transform(q.geom, 10857), 26) AS g(gid)
+WHERE q.isolabel_ext = 'BR-RS-Agudo';
+
+```
+
+Deu certo, vou tentar transformar todos os municípios do RS agora com:
+```sql
+CREATE TABLE dpvd24.rs_quadtree26 AS
+SELECT 
+    q.isolabel_ext,
+    g.gid AS gid,
+    hbig_to_hex(g.gid) AS code,
+    hbig_to_32nvu(g.gid) AS code32,
+    hbig_to_max(g.gid) AS gidmax,
+    br_decode(g.gid) AS geom
+FROM raw.jurisdiction_geom q
+CROSS JOIN LATERAL polygon_to_grid_redux(ST_Transform(q.geom, 10857), 26) AS g(gid)
+WHERE q.isolabel_ext like 'BR-RS-%';
+```
