@@ -65,5 +65,7 @@ CREATE TABLE dpvd24.quadtree26_mancha AS
 CREATE UNIQUE INDEX quadtree26_mancha_idx1 ON dpvd24.quadtree26_mancha (gid);
 -- CREATE INDEX quadtree26_mancha_idx2 ON dpvd24.quadtree26_mancha (gidmax);
 ```
-<img width="640" src="https://github.com/user-attachments/assets/e8a05838-ebf5-4658-8223-04d472542cd5" />
-<img width="640" src="https://github.com/user-attachments/assets/c0e84384-e06b-4af9-b99f-a0df0871c0a6" />
+Nas ilustrações abaixo o aspecto geral da Quadtree da Mancha, e ela sobreposta ao vetor original, destacando as falhas por limite de resolução.
+
+<img width="620" src="https://github.com/user-attachments/assets/8b0083d5-321d-4ef2-a44a-01219cc9b91a" />
+<img width="620" src="https://github.com/user-attachments/assets/c4fe3784-b691-450d-b8fe-67242d536392" />
