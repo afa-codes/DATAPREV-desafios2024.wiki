@@ -55,6 +55,9 @@ CREATE TABLE dpvd24.ptgrid_cnefe2022 AS
   ) t ORDER BY gid
 ; -- 12335184 rows
 CREATE UNIQUE INDEX ptgrid_cnefe2022_idx1 ON dpvd24.ptgrid_cnefe2022 (gid);
+
+CREATE VIEW dpvd24.vw1_ptgrid_cnefe2022 AS -- para resgatar demais atributos por gid
+SELECT * FROM dpvd24.ptgrid_cnefe2022 NATURAL JOIN dpvd24.t09filt_ibge_cnefe2022_point_ghs;
 ```
 
 O polígono transformado em grade não pode ter duplicação nem sobreposição de identificadores de célula, ideal seria até usar a união ou união por quadrantes. Também interessante que seja otimizado: no caso de dois polígonos vizinhos poderem aglutinar suas células, haverá um pequeno ganho de compressão.
