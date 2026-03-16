@@ -47,15 +47,19 @@ USING GIST (geom);
 
 ## Preparo grade
 ```sql
+DROP TABLE dpvd24.quadtree26_mancha;
 CREATE TABLE dpvd24.quadtree26_mancha AS
- SELECT
-    q.gid AS id_mancha,
-    g.gid AS gid,
-    hbig_to_hex(g.gid) AS code,
-    hbig_to_32nvu(g.gid) AS code32
- FROM dpvd24.t05dump_mancha_inund_simples q
- CROSS JOIN LATERAL polygon_to_grid_redux(ST_Transform(q.geom, 10857), 26) AS g(gid);
---  195960 rows
-CREATE VIEW dpvd24.vw1_quadtree26_mancha AS  -- Apenas para visualizar no QGIS 
-    SELECT *, br_decode(g.gid) AS geom FROM dpvd24.quadtree26_mancha;
+ SELECT *, hbig_to_max(gid) AS gidmax,
+        hbig_to_hex(gid) AS code,
+        hbig_to_32nvu(gid) AS code32,
+        br_decode(gid) AS geom
+ FROM (
+   SELECT unnest( redux_hbig(array_agg(DISTINCT g.gid ORDER BY g.gid)) ) AS gid
+   FROM dpvd24.t05dump_mancha_inund_simples q
+   CROSS JOIN LATERAL polygon_to_grid_redux(ST_Transform(q.geom, 10857), 26) AS g(gid)
+ ) tt
+; --  185199 rows
+
+CREATE UNIQUE INDEX quadtree26_mancha_idx1 ON dpvd24.quadtree26_mancha (gid);
+-- CREATE INDEX quadtree26_mancha_idx2 ON dpvd24.quadtree26_mancha (gidmax);
 ```
