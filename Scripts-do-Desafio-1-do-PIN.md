@@ -27,6 +27,10 @@ $f$ language SQL strict IMMUTABLE;
 DELETE FROM dpvd24.t09filt_ibge_cnefe2022_point_ghs 
 WHERE cardinality( array_distinct(cod_municipio_list) )>1;
 -- DELETE 229 rows
+
+ALTER TABLE dpvd24.t09filt_ibge_cnefe2022_point_ghs add column cod_municipio integer;
+UPDATE dpvd24.t09filt_ibge_cnefe2022_point_ghs SET cod_municipio=cod_municipio_list[1];
+ALTER TABLE dpvd24.t09filt_ibge_cnefe2022_point_ghs DROP column cod_municipio_list;
 ```
 Com este UPDATE podemos incluir de volta as geometrias de ponto, e garantindo projeção compatível com o resto nas comparações vetoriais:
 ```sql
