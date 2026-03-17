@@ -30,8 +30,8 @@ Para modelar as áreas de interseção e os lotes menores, seria necessário uma
 Para fornecer o percentual de área em interseção é simples, tendo em vista que a área de todas as células do nível 26 é a mesma, de 16384 m2, o que pode ser confirmado por `br_cell_area(26)`. A VIEW abaixo fornece o cálculo de percentual por imóvel:
 
 ```sql
-CREATE MATERIALIZED VIEW dpvd24.vw1_desafio4_lote_no_lote AS
-  SELECT t.*, 
+CREATE MATERIALIZED VIEW dpvd24.vw1_desafio4_lote_no_lote2 AS
+  SELECT t.*, n_cells_imovel,
          round(100*n_cells_sobrepostas::float/n_cells_imovel) as perc_sobrep,
          orig.geom
   FROM ((                                                     
@@ -54,4 +54,10 @@ CREATE MATERIALIZED VIEW dpvd24.vw1_desafio4_lote_no_lote AS
   ON orig.cod_imovel=t.cod_imovel
 ; --  1639 rows
 ```
+Abaixo os vetores de polígonos SICAR originais, porém destacando apenas aqueles que apresentaram sobreposição na modelagem de grade, e o valor percentual é  `perc_sobrep` com o percentual de células sobrepostas correspondendo ao percentual de área.
 
+<img width="620" src="https://github.com/user-attachments/assets/a71aede3-59ad-4f57-a59d-6f34a714aa4d" />
+
+<img width="620" src="https://github.com/user-attachments/assets/f69401e7-9c7e-4a3e-baca-527ffd8665da" />
+
+Os lotes SICAR com 100% são aqueles cuja geometria era a mesma, aparecem em marrom escuro por serem dois vermelhos.
