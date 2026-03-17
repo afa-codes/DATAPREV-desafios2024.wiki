@@ -37,10 +37,11 @@ CREATE MATERIALIZED VIEW dpvd24.vw1_desafio4_lote_no_lote AS
     FROM dpvd24.desafio4_lote_no_lote 
     GROUP BY 1                                 
   ) t INNER JOIN (
-    SELECT cod_imovel, COUNT(*) n_cells_imovel
+    SELECT cod_imovel, COUNT(*) n_cells_imovel, ST_UNION(geom) as geom
     FROM dpvd24.sicar_grid26
     GROUP BY 1
   ) s
   ON s.cod_imovel=t.cod_imovel
 ; --  1639 rows
-```  
+```
+
