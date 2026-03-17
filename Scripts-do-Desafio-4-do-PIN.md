@@ -27,3 +27,21 @@ Como os lotes SICAR foram modelados pelas células da grade nível 26 (128 metro
 
 Para modelar as áreas de interseção e os lotes menores, seria necessário uma resolução maior, sugere-se por exemplo nível 31.
 
+Para fornecer o percentual de área em interseção é simples, tendo em vista que a área de todas as células do nível 26 é a mesma, de 16384 m2, o que pode ser confirmado por `br_cell_area(26)`. A VIEW abaixo fornece o cálculo de percentual por imóvel:
+
+```sql
+CREATE MATERIALIZED VIEW dpvd24.vw1_desafio4_lote_no_lote AS
+  SELECT t.*, n_cells_sobrepostas::float/
+  FROM (
+    SELECT cod_imovel1 as cod_imovel, COUNT(*) n_cells_sobrepostas
+    FROM dpvd24.desafio4_lote_no_lote 
+    GROUP BY 1
+  ) t INNER JOIN (
+    SELECT cod_imovel, COUNT(*) n_cells_imovel
+    FROM dpvd24.sicar_grid26
+    GROUP BY 1
+  ) s
+  ON s.cod_imovel=t.cod_imovel
+;
+```  
+ 
