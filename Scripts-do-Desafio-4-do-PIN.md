@@ -31,17 +31,17 @@ Para fornecer o percentual de área em interseção é simples, tendo em vista q
 
 ```sql
 CREATE MATERIALIZED VIEW dpvd24.vw1_desafio4_lote_no_lote AS
-  SELECT t.*, n_cells_sobrepostas::float/
-  FROM (
+  SELECT t.*, 100*n_cells_sobrepostas::float/n_cells_imovel as perc_sobrep
+  FROM (                                                     
     SELECT cod_imovel1 as cod_imovel, COUNT(*) n_cells_sobrepostas
     FROM dpvd24.desafio4_lote_no_lote 
-    GROUP BY 1
+    GROUP BY 1                                 
   ) t INNER JOIN (
     SELECT cod_imovel, COUNT(*) n_cells_imovel
     FROM dpvd24.sicar_grid26
     GROUP BY 1
   ) s
   ON s.cod_imovel=t.cod_imovel
-;
+; --  1639 rows
 ```  
  
