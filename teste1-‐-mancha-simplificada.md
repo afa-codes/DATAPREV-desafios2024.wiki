@@ -56,4 +56,12 @@ DO NOTHING
 
 select round(sum(st_area(geom))) as area_tot FROM optim.t02raw_mancha_inund_srid10857;
 select count(*), sum (fwa_br.hbig_to_area(gid)) as tot_area  from grid_bronze.mancha_inund_cover;
+-- select 19797135360.0/16286329804 = 1.22 , portanto razoável para uma visão didática da mancha.
+```
+
+Para comparar a performance com pontos do cnefe, poligonos de municipio (atingidos), etc. basta criar um poligiono para a versão vetorial.
+```sql
+create table optim.t03raw_mancha_inund_didatica_srid10857 as
+ select ST_UNION( fwa_br.decode(gid) ) as geom
+ from grid_bronze.mancha_inund_cover  ;
 ```
