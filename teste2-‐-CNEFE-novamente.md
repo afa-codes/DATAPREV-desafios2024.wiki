@@ -22,7 +22,7 @@ BEGIN
       -- raise notice ' Try %:', i;
       fname := ibge_files|| i ||'.csv';
       IF pg_stat_file(fname, true)::text > '' THEN
-        CALL dpvd24.ins_on_t01filt(fname);
+        CALL dpvd24.ins_on_t01filt(fname); -- insert into dpvd24.t01filt_ibge_cnefe2022_point
         COMMIT;
       ELSE
          raise notice ' File Not Found: %', fname;
@@ -30,4 +30,22 @@ BEGIN
    END LOOP;
 END
 $do$;  -- demora algumas horas no disco lento.
+
+SELECT count(*) n, count(distinct cod_unico_endereco) n_unic from dpvd24.t01filt_ibge_cnefe2022_point;
+-- 106814877 | 106814877
+
+CREATE MATERIALIZED VIEW grid_bronze.cnefe2022_point AS 
+  SELECT fwa_br.encode(geom,36) as gid,  -- side 4 m
+         array_agg(cod_unico_endereco) as coduniqs
+  FROM dpvd24.t01filt_ibge_cnefe2022_point
+  GROUP BY 1
+  ORDER BY 1
+; -- 83922381 rows = 79% de 106814877.
 ```
+
+Comparar performance de "pontos na mancha" usando versão ST_SimplifyPreserveTopology(geom,100) para reduzir pontos.
+
+criar e comparar performance de ponto no municipio fixado por quadtree.
+
+
+
