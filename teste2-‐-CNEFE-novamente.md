@@ -41,9 +41,20 @@ CREATE MATERIALIZED VIEW grid_bronze.cnefe2022_point AS
   GROUP BY 1
   ORDER BY 1
 ; -- 83922381 rows = 79% de 106814877.
+CREATE UNIQUE INDEX cnefe2022_point_idx1 ON grid_bronze.cnefe2022_point (gid)
+;
+
+create schema grid_silver;
+CREATE MATERIALIZED VIEW grid_silver.cnefe2022_in_mancha AS
+ SELECT p.gid
+ FROM grid_bronze.cnefe2022_point p
+ INNER JOIN grid_bronze.mancha_inund_cover m
+ ON p.gid BETWEEN m.gid AND fwa_br.hbig_to_max(m.gid)
+; -- 487097
+-- falta testar com mancha quadtree.
 ```
 
-Comparar performance de "pontos na mancha" usando versão ST_SimplifyPreserveTopology(geom,100) para reduzir pontos.
+Comparar performance de "pontos na mancha" usando versão ST_SimplifyPreserveTopology(geom,100) para reduzir pontos da mancha.
 
 criar e comparar performance de ponto no municipio fixado por quadtree.
 
