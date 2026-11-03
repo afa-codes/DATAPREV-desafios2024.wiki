@@ -64,4 +64,9 @@ Para comparar a performance com pontos do cnefe, poligonos de municipio (atingid
 create table optim.t03raw_mancha_inund_didatica_srid10857 as
  select ST_UNION( fwa_br.decode(gid) ) as geom
  from grid_bronze.mancha_inund_cover  ;
+
+SELECT  COUNT(sub.geom) AS total_pontos
+FROM optim.t03raw_mancha_inund_didatica_srid10857 t
+LEFT JOIN LATERAL ST_DumpPoints(t.geom) sub ON true;
+-- 1216724  contra 916512 celulas, elas representam ~70%.
 ```
