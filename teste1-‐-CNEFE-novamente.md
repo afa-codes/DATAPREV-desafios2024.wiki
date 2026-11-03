@@ -9,7 +9,7 @@ for file in *_*.zip; do unzip "$file"; done
 ls /tmp/sdc1/*.csv
 ```
 
-Usando o material de `/tmp/sdc1/*.csv` no script original de https://github.com/afa-codes/DATAPREV-desafios2024/blob/main/src/step02-ingest.sql
+Usando o material de `/tmp/sdc1/*.csv` no script original de https://github.com/afa-codes/DATAPREV-desafios2024/blob/main/src/step02-ingest.sql . Usar por exemplo `psql -U postgres br_grid`.
 
 ```sql
 DO $do$
@@ -29,5 +29,5 @@ BEGIN
       END IF;
    END LOOP;
 END
-$do$;
+$do$;  -- demora algumas horas no disco lento.
 ```
