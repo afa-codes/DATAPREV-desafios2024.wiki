@@ -130,7 +130,7 @@ Number of partitions: 3 (Use \d+ to list them.)
 select count(*) n, count(distinct cod_unico_endereco) n_cod_uniq from dpvd24.t01filt_ibge_cnefe2022_point;
 -- n = n_cod_uniq = 106814877
 
-create materialized view grid_bronze.vw01ghs_t01filt_ibge_cnefe2022 as
+create materialized view tmp_lixo1 as
   select ST_GeoHash(geom,9) as ghs9,
          array_agg(distinct cod_unico_endereco) cods,
          count(*)::int n_dups
@@ -140,7 +140,7 @@ create materialized view grid_bronze.vw01ghs_t01filt_ibge_cnefe2022 as
 ;  -- 82256400 rows. Comparando: em 106814877 são 77%.
 
 select *, round(100.0*n_pts/n_dups,1)||'%' as perc from (select cardinality(cods) as n_cods, count(*) n_pts, sum(n_dups) as n_dups
-from grid_bronze.vw01ghs_t01filt_ibge_cnefe2022
+from tmp_lixo1
 group by 1 order by 1) t;
 ```
 O filtro de pontos únicos por Geohash9  mostra que 23% dos endereços batizados com <code>cod_unico_endereco</code>, na prática, não são únicos. Todos com `n_cods>1` são posicionalmente duplicado. O Geohash9 faz um "snap to grid" com resolução da ordem de 5 metros, e a incerteza no posicionamento GPS das coletas de porta de endereço CNEFE apresentam média mínima 10 metros de diâmetro.
@@ -208,7 +208,7 @@ Em função da melhora significativa de 77% para 84%, apesar do erro posicional 
 O nivel L40 da grade AFA.CODES/BR  corresponde ao 9o dĩgito do CEP alfanumérico, que correspondem à celula unitária, de 1m2. A construção é exatamente a mesma que no Geohash, e o  resultado estatístico muito próximo do "snap to Grid" do Geohash10. Os pontos de fato únicos, 85550601 em 106814877, continuam sendo 80%, apesar da quantidade efetiva menor.
 
 ```sql
-create materialized view grid_bronze.vw02afa_t01filt_ibge_cnefe2022 as
+create materialized view tmp_lixo2 as
   select fwa_br.encode(geom,40) as gid_l40,
          array_agg(distinct cod_unico_endereco) cods,
          count(*)::int n_dups
@@ -216,10 +216,9 @@ create materialized view grid_bronze.vw02afa_t01filt_ibge_cnefe2022 as
   group by 1
   order by 1
 ;  -- 89713517 rows. Comparando: em 106814877 são 84%
-create unique index vw02afa_t01filt_ibge_cnefe2022_idx1 on grid_bronze.vw02afa_t01filt_ibge_cnefe2022 (gid_l40)
-;
+
 select *, round(100.0*n_pts/n_dups,1)||'%' as perc from (select cardinality(cods) as n_cods, count(*) n_pts, sum(n_dups) as n_dups
-from grid_bronze.vw02afa_t01filt_ibge_cnefe2022
+from tmp_lixo2
 group by 1 order by 1) t;
 ```
 
