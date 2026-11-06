@@ -58,5 +58,67 @@ Comparar performance de "pontos na mancha" usando versão ST_SimplifyPreserveTop
 
 criar e comparar performance de ponto no municipio fixado por quadtree.
 
+## Perfil e filtros
+
+O dado bruto do CNEFE vem da nossa fonte no "desafio DATAPREV", 
+<pre>
+          Partitioned table "dpvd24.t01filt_ibge_cnefe2022_point"
+       Column       |         Type         | Collation | Nullable | Default 
+--------------------+----------------------+-----------+----------+---------
+ cod_unico_endereco | bigint               |           | not null | 
+ cod_municipio      | integer              |           | not null | 
+ cod_uf_part        | smallint             |           | not null | 
+ geom               | geometry(Point,4326) |           | not null | 
+Partition key: LIST (cod_uf_part)
+Indexes:
+    "t01filt_idx1" gist (cod_uf_part, geom)
+Number of partitions: 3 (Use \d+ to list them.)
+<pre>
+```sql
+select count(*) n, count(distinct cod_unico_endereco) n_cod_uniq from dpvd24.t01filt_ibge_cnefe2022_point;
+-- n = n_cod_uniq = 106814877
+
+create materialized view grid_bronze.vw01ghs_t01filt_ibge_cnefe2022 as
+  select ST_GeoHash(geom,9) as ghs9,
+         array_agg(distinct cod_unico_endereco) cods,
+         count(*)::int n_dups
+  from dpvd24.t01filt_ibge_cnefe2022_point
+  group by 1
+  order by 1
+;  -- 82256400 rows. Comparando: em 106814877 são 77%.
+
+select *, round(100.0*n_dups/n_pts,1)||'%' as perc from (select cardinality(cods) as n_cods, count(*) n_pts, sum(n_dups) as n_dups
+from grid_bronze.vw01ghs_t01filt_ibge_cnefe2022
+group by 1 order by 1) t;
+```
+O filtro de pontos unicos por Geohash9  mostra que 23% dos endereços batizados com <code>cod_unico_endereco</code>, na prática, não são únicos.
+
+n_cods |  n_pts   |  n_dups  |  perc 
+-------|----------|----------|-------
+1 | 72452774 | 72452774 | 100.0%
+2 |  7252992 | 14505984 | 50.0%
+3 |  1256537 |  3769611 | 33.3%
+4 |   424020 |  1696080 | 25.0%
+5 |   155740 |   778700 | 20.0%
+6 |   127988 |   767928 | 16.7%
+7 |    57599 |   403193 | 14.3%
+8 |    77802 |   622416 | 12.5%
+9 |    34411 |   309699 | 11.1%
+10 |    28781 |   287810 | 10.0%
+11 |    17759 |   195349 | 9.1%
+12 |    42954 |   515448 | 8.3%
+13 |    13054 |   169702 | 7.7%
+14 |    14902 |   208628 | 7.1%
+15 |    14609 |   219135 | 6.7%
+16 |    77502 |  1240032 | 6.3%
+17 |     8379 |   142443 | 5.9%
+18 |    11297 |   203346 | 5.6%
+19 |     6555 |   124545 | 5.3%
+20 |    32063 |   641260 | 5.0%
+...
+1001 |        1 |     1001 | 0.1%
+1009 |        1 |     1009 | 0.1%
+1204 |        1 |     1204 | 0.1%
+
 
 
