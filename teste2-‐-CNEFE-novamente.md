@@ -151,5 +151,49 @@ n_cods |  n_pts   |  n_dups  |  perc pts/dups
 
 Em função da melhora significativa de 77% para 84%, apesar do erro posicional não justificar plenamente, adotaremos Geohash10 na incerteza posicional. Os pontos de fato únicos, 85892323 = 80%, são bastante representativos.  As cardinalidades máximas 1001 a 1204, conforme incerteza adotada, pode ser suposta como múltiplas posições de entrevista do Censo numa mesma entrada de condomínio.
 
+## CNEFE na grade do CEP alfanumerico
 
+O nivel L40 da grade AFA.CODES/BR  corresponde ao 9o dĩgito do CEP alfanumérico, que correspondem à celula unitária, de 1m2. A construção é exatamente a mesma que no Geohash, e o  resultado estatístico muito próximo do "snap to Grid" do Geohash10. Os pontos de fato únicos, 85550601 em 106814877, continuam sendo 80%, apesar da quantidade efetiva menor.
+
+```sql
+create materialized view grid_bronze.vw02afa_t01filt_ibge_cnefe2022 as
+  select fwa_br.encode(geom,40) as gid_l40,
+         array_agg(distinct cod_unico_endereco) cods,
+         count(*)::int n_dups
+  from dpvd24.t01filt_ibge_cnefe2022_point
+  group by 1
+  order by 1
+;  -- 89713517 rows. Comparando: em 106814877 são 84%
+
+select *, round(100.0*n_pts/n_dups,1)||'%' as perc from (select cardinality(cods) as n_cods, count(*) n_pts, sum(n_dups) as n_dups
+from grid_bronze.vw02afa_t01filt_ibge_cnefe2022
+group by 1 order by 1) t;
+```
+
+n_cods |  n_pts   |  n_dups  |  perc pts/dups
+-------|----------|----------|-------
+1 | 85550601 | 85550601 | 100.0%
+2 |  2684327 |  5368654 | 50.0%
+3 |   477827 |  1433481 | 33.3%
+4 |   248215 |   992860 | 25.0%
+5 |    90807 |   454035 | 20.0%
+6 |   107180 |   643080 | 16.7%
+7 |    42185 |   295295 | 14.3%
+8 |    73708 |   589664 | 12.5%
+9 |    28899 |   260091 | 11.1%
+10 |    25903 |   259030 | 10.0%
+11 |    15489 |   170379 | 9.1%
+12 |    43668 |   524016 | 8.3%
+13 |    10717 |   139321 | 7.7%
+14 |    14266 |   199724 | 7.1%
+15 |    14529 |   217935 | 6.7%
+16 |    82521 |  1320336 | 6.3%
+17 |     7139 |   121363 | 5.9%
+18 |    11315 |   203670 | 5.6%
+19 |     6250 |   118750 | 5.3%
+20 |    34069 |   681380 | 5.0%
+...
+823 |        1 |      823 | 0.1%
+874 |        1 |      874 | 0.1%
+1001 |        1 |     1001 | 0.1%
 
