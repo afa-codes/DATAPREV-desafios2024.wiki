@@ -164,7 +164,8 @@ create materialized view grid_bronze.vw02afa_t01filt_ibge_cnefe2022 as
   group by 1
   order by 1
 ;  -- 89713517 rows. Comparando: em 106814877 são 84%
-
+create unique index vw02afa_t01filt_ibge_cnefe2022_idx1 on grid_bronze.vw02afa_t01filt_ibge_cnefe2022 (gid_l40)
+;
 select *, round(100.0*n_pts/n_dups,1)||'%' as perc from (select cardinality(cods) as n_cods, count(*) n_pts, sum(n_dups) as n_dups
 from grid_bronze.vw02afa_t01filt_ibge_cnefe2022
 group by 1 order by 1) t;
