@@ -87,13 +87,13 @@ create materialized view grid_bronze.vw01ghs_t01filt_ibge_cnefe2022 as
   order by 1
 ;  -- 82256400 rows. Comparando: em 106814877 são 77%.
 
-select *, round(100.0*n_dups/n_pts,1)||'%' as perc from (select cardinality(cods) as n_cods, count(*) n_pts, sum(n_dups) as n_dups
+select *, round(100.0*n_pts/n_dups,1)||'%' as perc from (select cardinality(cods) as n_cods, count(*) n_pts, sum(n_dups) as n_dups
 from grid_bronze.vw01ghs_t01filt_ibge_cnefe2022
 group by 1 order by 1) t;
 ```
-O filtro de pontos unicos por Geohash9  mostra que 23% dos endereços batizados com <code>cod_unico_endereco</code>, na prática, não são únicos.
+O filtro de pontos únicos por Geohash9  mostra que 23% dos endereços batizados com <code>cod_unico_endereco</code>, na prática, não são únicos. Todos com `n_cods>1` são posicionalmente duplicado. O Geohash9 faz um "snap to grid" com resolução da ordem de 5 metros, e a incerteza no posicionamento GPS das coletas de porta de endereço CNEFE apresentam média mínima 10 metros de diâmetro.
 
-n_cods |  n_pts   |  n_dups  |  perc 
+n_cods |  n_pts   |  n_dups  |  perc pts/dups
 -------|----------|----------|-------
 1 | 72452774 | 72452774 | 100.0%
 2 |  7252992 | 14505984 | 50.0%
@@ -119,6 +119,37 @@ n_cods |  n_pts   |  n_dups  |  perc
 1001 |        1 |     1001 | 0.1%
 1009 |        1 |     1009 | 0.1%
 1204 |        1 |     1204 | 0.1%
+
+Repetindo o mesmo processo para `ST_GeoHash(geom,10)`, da ordem de 1 metro, temos, naturalmente, um numero maior de pontos (89899299 em 106814877 são **84,2%**), mas o mesmo perfil percentual é praticamente o mesmo:
+
+n_cods |  n_pts   |  n_dups  |  perc pts/dups
+-------|----------|----------|-------
+1 | 85892323 | 85892323 | 100.0%
+2 |  2544322 |  5088644 | 50.0%
+3 |   466263 |  1398789 | 33.3%
+4 |   245689 |   982756 | 25.0%
+5 |    89613 |   448065 | 20.0%
+6 |   106945 |   641670 | 16.7%
+7 |    41862 |   293034 | 14.3%
+8 |    73716 |   589728 | 12.5%
+9 |    28785 |   259065 | 11.1%
+10 |    25800 |   258000 | 10.0%
+11 |    15446 |   169906 | 9.1%
+12 |    43698 |   524376 | 8.3%
+13 |    10657 |   138541 | 7.7%
+14 |    14300 |   200200 | 7.1%
+15 |    14582 |   218730 | 6.7%
+16 |    82772 |  1324352 | 6.3%
+17 |     7106 |   120802 | 5.9%
+18 |    11313 |   203634 | 5.6%
+19 |     6236 |   118484 | 5.3%
+20 |    34208 |   684160 | 5.0% 
+...
+823 |        1 |      823 | 0.1%
+874 |        1 |      874 | 0.1%
+1001 |        1 |     1001 | 0.1%
+
+Em função da melhora significativa de 77% para 84%, apesar do erro posicional não justificar plenamente, adotaremos Geohash10 na incerteza posicional. Os pontos de fato únicos, 85892323 = 80%, são bastante representativos.  As cardinalidades máximas 1001 a 1204, conforme incerteza adotada, pode ser suposta como múltiplas posições de entrevista do Censo numa mesma entrada de condomínio.
 
 
 
