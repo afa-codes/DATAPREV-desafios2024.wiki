@@ -73,7 +73,7 @@ Partition key: LIST (cod_uf_part)
 Indexes:
     "t01filt_idx1" gist (cod_uf_part, geom)
 Number of partitions: 3 (Use \d+ to list them.)
-<pre>
+</pre>
 ```sql
 select count(*) n, count(distinct cod_unico_endereco) n_cod_uniq from dpvd24.t01filt_ibge_cnefe2022_point;
 -- n = n_cod_uniq = 106814877
