@@ -12,6 +12,43 @@ ls /tmp/sdc1/*.csv
 Usando o material de `/tmp/sdc1/*.csv` no script original de https://github.com/afa-codes/DATAPREV-desafios2024/blob/main/src/step02-ingest.sql . Usar por exemplo `psql -U postgres br_grid`.
 
 ```sql
+-- estrutura nova
+CREATE TABLE dpvd24.t01filt_ibge_cnefe2022_point (
+ COD_UNICO_ENDERECO  bigint NOT NULL, -- PRIMARY KEY,
+ COD_MUNICIPIO int NOT NULL,
+ COD_UF_part smallint NOT NULL, -- obrigatório no SELECT WHERE
+ cep int,
+ n_originais smallint NOT NULL,
+ geom geometry(Point, 4326) NOT NULL
+) PARTITION BY LIST (COD_UF_part)
+;
+--CREATE INDEX t01filt_idx1 ON dpvd24.t01filt_ibge_cnefe2022_point USING GIST (COD_UF_part,geom);
+
+SELECT dynamic_execute( format(
+    'CREATE TABLE IF NOT EXISTS dpvd24_partitions.t01_p%s PARTITION OF dpvd24.t01filt_ibge_cnefe2022_point FOR VALUES IN (%1$s); ', p
+  ) )
+FROM (
+  select DISTINCT dpvd24.partitioner_of_t01(uf) p from unnest('{11,12,13,14,15,16,17,21,22,23,24,25,26,27,28,29,31,32,33,35,41,42,43,50,51,52,53}'::int[]) t0(uf)
+) t1
+;
+CREATE PROCEDURE dpvd24.ins_on_t01filt(p_filename text)
+LANGUAGE SQL AS $p$
+ SELECT dynamic_execute(
+   format('ALTER FOREIGN TABLE dpvd24.f01_ibge_cnefe2022_get OPTIONS (SET filename %L)', $1 )
+ );
+ INSERT INTO dpvd24.t01filt_ibge_cnefe2022_point
+  SELECT COD_UNICO_ENDERECO::bigint,
+         MAX( COD_MUNICIPIO::int ), -- or FIRST as https://dba.stackexchange.com/q/63661/90651
+         MAX( dpvd24.partitioner_of_t01(COD_MUNICIPIO::int) ), -- smallint
+         MAX( cep::int ), -- comprovadamente 1 por grupo,
+         COUNT(*)::smallint AS n_originais,
+         MAX( ST_Point(LONGITUDE::float, LATITUDE::float, 4326) )         
+  FROM (select *, substring(COD_MUNICIPIO,1,2) as ufcod from dpvd24.f01_ibge_cnefe2022_get) t
+  GROUP BY 1
+ ON CONFLICT DO NOTHING
+ ;
+$p$;
+-----
 DO $do$
 DECLARE
  i text;
@@ -34,25 +71,40 @@ $do$;  -- demora algumas horas no disco lento.
 SELECT count(*) n, count(distinct cod_unico_endereco) n_unic from dpvd24.t01filt_ibge_cnefe2022_point;
 -- 106814877 | 106814877
 
-CREATE MATERIALIZED VIEW grid_bronze.cnefe2022_point AS 
-  SELECT fwa_br.encode(geom,36) as gid,  -- side 4 m
-         array_agg(cod_unico_endereco) as coduniqs
+CREATE MATERIALIZED VIEW grid_bronze.dpvd24_cnefe2022_point AS 
+  SELECT fwa_br.encode(geom,40) as gid,  -- side L36=4m, L40=1m
+         array_agg( DISTINCT cod_unico_endereco ) as coduniqs,
+         array_agg( DISTINCT cep ) as ceps
+         --,count(*)::smallint n_dups -- cardinality(coduniqs)=n_dups !!
   FROM dpvd24.t01filt_ibge_cnefe2022_point
   GROUP BY 1
   ORDER BY 1
-; -- 83922381 rows = 79% de 106814877.
-CREATE UNIQUE INDEX cnefe2022_point_idx1 ON grid_bronze.cnefe2022_point (gid)
+; -- 89713517 rows. Comparando: em 106814877 são 84%
+CREATE UNIQUE INDEX dpvd24_cnefe2022_point_idx1 ON grid_bronze.dpvd24_cnefe2022_point (gid)
 ;
+-- select cardinality(ceps) n_ceps, conut(*) n_rows from grid_bronze.cnefe2022_point group by 1 order by 1;
 
 create schema grid_silver;
 CREATE MATERIALIZED VIEW grid_silver.cnefe2022_in_mancha AS
  SELECT p.gid
- FROM grid_bronze.cnefe2022_point p
+ FROM grid_bronze.dpvd24_cnefe2022_point p
  INNER JOIN grid_bronze.mancha_inund_cover m
  ON p.gid BETWEEN m.gid AND fwa_br.hbig_to_max(m.gid)
 ; -- 487097
 -- falta testar com mancha quadtree.
 ```
+
+n_ceps |  n_rows  
+--------|----------
+1 | 89674279
+2 |    38271
+3 |      752
+4 |      146
+5 |       48
+6 |        6
+...
+15 |        1
+16 |        1
 
 Comparar performance de "pontos na mancha" usando versão ST_SimplifyPreserveTopology(geom,100) para reduzir pontos da mancha.
 
