@@ -70,7 +70,12 @@ $do$;  -- demora algumas horas no disco lento.
 
 SELECT count(*) n, count(distinct cod_unico_endereco) n_unic from dpvd24.t01filt_ibge_cnefe2022_point;
 -- 106814877 | 106814877
+```
 
+### funil dos endereços georreferenciados
+Abaixo a definição de `dpvd24_cnefe2022_point`, que descarta endereços inconsistentes por sua duplicidade posicional. A identificação posicional por `gid`  garante a unicidade, e na tabela os identificadores `cod_unico_endereco` são reunidos.
+
+```sql
 CREATE MATERIALIZED VIEW grid_bronze.dpvd24_cnefe2022_point AS 
   SELECT fwa_br.encode(geom,40) as gid,  -- side L36=4m, L40=1m
          array_agg( DISTINCT cod_unico_endereco ) as coduniqs,
@@ -84,6 +89,38 @@ CREATE UNIQUE INDEX dpvd24_cnefe2022_point_idx1 ON grid_bronze.dpvd24_cnefe2022_
 ;
 -- select cardinality(ceps) n_ceps, conut(*) n_rows from grid_bronze.cnefe2022_point group by 1 order by 1;
 
+select case when card>10 then round(10+log(card)/log(2)) else card end as card_sqrt,
+       sum(n) as n
+from (
+  select cardinality(coduniqs) card, count(*) n
+  from grid_bronze.dpvd24_cnefe2022_point group by 1 order by 2 desc, 1
+) t group by 1 order by 1;
+```
+```
+ card_sqrt |    n     
+-----------+----------
+         1 | 85550601
+         2 |  2684327
+         3 |   477827
+         4 |   248215
+         5 |    90807
+         6 |   107180
+         7 |    42185
+         8 |    73708
+         9 |    28899
+        10 |    25903
+
+        13 |    15489
+        14 |   234379
+        15 |    81896
+        16 |    37339
+        17 |    11914
+        18 |     2580
+        19 |      263
+        20 |        5
+```
+### endereços na mancha
+```sql
 create schema grid_silver;
 CREATE MATERIALIZED VIEW grid_silver.cnefe2022_in_mancha AS
  SELECT p.gid
