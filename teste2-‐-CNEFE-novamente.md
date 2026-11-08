@@ -155,31 +155,26 @@ A quantidade 39238 é 0,04%  do total (89674279+39238=89713517), irrisória.
 select count(*) n_cep from cep_tipologia; -- 1605136
 select count(*) n_cnefe from  grid_bronze.dpvd24_cnefe2022_point; -- 89713517
 
-select count(*) n_fora_do_cnefe
-from cep_tipologia c left join grid_bronze.dpvd24_cnefe2022_point p
-on p.ceps[1]=cep::int
---where p.gid is null ;   -- 681049 no DNE mas nao no CNEFE
---where c.cep5 is null ;  -- zero no CNEFE mas nao no DNE
-
-
-select count(*) n_fora_do_dne
-from cep_tipologia c right join grid_bronze.dpvd24_cnefe2022_point p
-on p.ceps[1]=cep::int
-where c.cep5 is null;
- n_fora_do_dne 
----------------
-       6557137
-
-select p.ceps[1]
-from cep_tipologia c right join grid_bronze.dpvd24_cnefe2022_point p
-on p.ceps[1]=cep::int
-where c.cep5 is null
-limit 2;
-
 select count(*) n_iguais
 from cep_tipologia c inner join grid_bronze.dpvd24_cnefe2022_point p
 on p.ceps[1]=cep::int
 ; -- n_iguais=83156380
+
+select count(*) n_fora_do_cnefe
+from cep_tipologia c left join grid_bronze.dpvd24_cnefe2022_point p
+on p.ceps[1]=cep::int
+where p.gid is null ;   -- 681049 no DNE mas nao no CNEFE
+
+select count(*) n
+from cep_tipologia c left join grid_bronze.dpvd24_cnefe2022_point p
+on p.ceps[1]=cep::int
+where c.cep5 is null ;  -- n=0=zero no CNEFE mas nao no DNE
+
+select count(*) n
+from cep_tipologia c right join grid_bronze.dpvd24_cnefe2022_point p
+on p.ceps[1]=cep::int
+where c.cep5 is null;
+-- n=6557137
 ```
 
 ### endereços na mancha
