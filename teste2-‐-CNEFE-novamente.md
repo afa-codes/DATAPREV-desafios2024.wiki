@@ -125,7 +125,7 @@ log2:
         19 |      263
         20 |        5
 ```
-A soma de n é 4162916 (\~5%) em `card>1`;  em `card=1` temos n=85550601 (\~95%), onde 100% é 89713517=85550601+4162916, o total de linhas na tabela. Portanto 95% dos endereços do CNEFE é válido, com posições distintas; e 5% com posições duplicadas, a verificar.
+A soma de n é 4162916 (\~5%) em `card>1`;  em `card=1` temos n=85550601 (\~95%), onde 100% é 89713517=85550601+4162916, o total de linhas na tabela. Portanto **95% dos endereços do CNEFE é válido**, com posições distintas; e **5% com posições duplicadas**, a verificar.
 
 As duplicações poderiam ser domicílios (complementos do mesmo endereço), mas por haver duplicidade de CEPs, outras hipóteses precisam ser verificadas: 
 ```
