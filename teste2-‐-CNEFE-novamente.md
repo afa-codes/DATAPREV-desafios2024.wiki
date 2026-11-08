@@ -87,8 +87,13 @@ CREATE MATERIALIZED VIEW grid_bronze.dpvd24_cnefe2022_point AS
 ; -- 89713517 rows. Comparando: em 106814877 são 84%
 CREATE UNIQUE INDEX dpvd24_cnefe2022_point_idx1 ON grid_bronze.dpvd24_cnefe2022_point (gid)
 ;
--- select cardinality(ceps) n_ceps, conut(*) n_rows from grid_bronze.cnefe2022_point group by 1 order by 1;
-
+------
+select   sum(n) as n -- n=4162916
+from (
+  select cardinality(coduniqs) card, count(*) n
+  from grid_bronze.dpvd24_cnefe2022_point group by 1 order by 2 desc, 1
+) t where card>1;
+-----
 select case when card>10 then round(10+log(card)/log(2)) else card end as card_sqrt,
        sum(n) as n
 from (
@@ -97,9 +102,10 @@ from (
 ) t group by 1 order by 1;
 ```
 ```
- card_sqrt |    n     
------------+----------
+cardinality|    n     
+-----------|---------
          1 | 85550601
+card>1:
          2 |  2684327
          3 |   477827
          4 |   248215
@@ -109,7 +115,7 @@ from (
          8 |    73708
          9 |    28899
         10 |    25903
-
+log2:
         13 |    15489
         14 |   234379
         15 |    81896
@@ -119,6 +125,28 @@ from (
         19 |      263
         20 |        5
 ```
+A soma de n é 4162916 (\~5%) em `card>1`;  em `card=1` temos n=85550601 (\~95%), onde 100% é 89713517=85550601+4162916, o total de linhas na tabela. Portanto 95% dos endereços do CNEFE é válido, com posições distintas; e 5% com posições duplicadas, a verificar.
+
+As duplicações poderiam ser domicílios (complementos do mesmo endereço), mas por haver duplicidade de CEPs, outras hipóteses precisam ser verificadas: 
+```
+select cardinality(ceps) n_ceps, count(*) n_rows from grid_bronze.dpvd24_cnefe2022_point group by 1 order by 1;
+ n_ceps |  n_rows  
+--------+----------
+      1 | 89674279
+n_ceps>1:
+      2 |    38271
+      3 |      752
+      4 |      146
+      5 |       48
+      6 |        6
+      7 |        5
+    ...
+     15 |        1
+     16 |        1
+     tot:    39238
+```
+A quantidade 39238 é 0,04%  do total (89674279+39238=89713517), irrisória. 
+
 ### endereços na mancha
 ```sql
 create schema grid_silver;
