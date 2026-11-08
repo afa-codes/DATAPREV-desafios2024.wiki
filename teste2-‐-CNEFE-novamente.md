@@ -72,7 +72,7 @@ SELECT count(*) n, count(distinct cod_unico_endereco) n_unic from dpvd24.t01filt
 -- 106814877 | 106814877
 ```
 
-### funil dos endereços georreferenciados
+### Funil dos endereços georreferenciados
 Abaixo a definição de `dpvd24_cnefe2022_point`, que descarta endereços inconsistentes por sua duplicidade posicional. A identificação posicional por `gid`  garante a unicidade, e na tabela os identificadores `cod_unico_endereco` são reunidos.
 
 ```sql
@@ -147,6 +147,41 @@ n_ceps>1:
 ```
 A quantidade 39238 é 0,04%  do total (89674279+39238=89713517), irrisória. 
 
+### Contagem de CEPs desconhecidos no CNEFE
+
+... grid_bronze.dpvd24_cnefe2022_point ...
+
+```
+select count(*) n_cep from cep_tipologia; -- 1605136
+select count(*) n_cnefe from  grid_bronze.dpvd24_cnefe2022_point; -- 89713517
+
+select count(*) n_fora_do_cnefe
+from cep_tipologia c left join grid_bronze.dpvd24_cnefe2022_point p
+on p.ceps[1]=cep::int
+--where p.gid is null ;   -- 681049 no DNE mas nao no CNEFE
+--where c.cep5 is null ;  -- zero no CNEFE mas nao no DNE
+
+
+select count(*) n_fora_do_dne
+from cep_tipologia c right join grid_bronze.dpvd24_cnefe2022_point p
+on p.ceps[1]=cep::int
+where c.cep5 is null;
+ n_fora_do_dne 
+---------------
+       6557137
+
+select p.ceps[1]
+from cep_tipologia c right join grid_bronze.dpvd24_cnefe2022_point p
+on p.ceps[1]=cep::int
+where c.cep5 is null
+limit 2;
+
+select count(*) n_iguais
+from cep_tipologia c inner join grid_bronze.dpvd24_cnefe2022_point p
+on p.ceps[1]=cep::int
+; -- n_iguais=83156380
+```
+
 ### endereços na mancha
 ```sql
 create schema grid_silver;
@@ -158,18 +193,6 @@ CREATE MATERIALIZED VIEW grid_silver.cnefe2022_in_mancha AS
 ; -- 487097
 -- falta testar com mancha quadtree.
 ```
-
-n_ceps |  n_rows  
---------|----------
-1 | 89674279
-2 |    38271
-3 |      752
-4 |      146
-5 |       48
-6 |        6
-...
-15 |        1
-16 |        1
 
 Comparar performance de "pontos na mancha" usando versão ST_SimplifyPreserveTopology(geom,100) para reduzir pontos da mancha.
 
